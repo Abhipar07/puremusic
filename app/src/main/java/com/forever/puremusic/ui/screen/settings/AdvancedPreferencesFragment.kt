@@ -27,18 +27,11 @@ import androidx.core.os.LocaleListCompat
 import androidx.preference.Preference
 import com.forever.puremusic.R
 import com.forever.puremusic.extensions.files.getFormattedFileName
-import com.forever.puremusic.extensions.requestContext
-import com.forever.puremusic.extensions.utilities.dateStr
-import com.forever.puremusic.ui.component.preferences.ProgressIndicatorPreference
 import com.forever.puremusic.ui.dialogs.MultiCheckDialog
-import com.forever.puremusic.ui.screen.update.UpdateSearchResult
-import com.forever.puremusic.ui.screen.update.UpdateViewModel
 import com.forever.puremusic.util.*
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import org.koin.androidx.viewmodel.ext.android.activityViewModel
-import kotlin.getValue
 
 /**
  * @author Christians M. A. (mardous)
@@ -48,7 +41,6 @@ class AdvancedPreferencesFragment : PreferencesScreenFragment() {
 
     private lateinit var createBackupLauncher: ActivityResultLauncher<String>
     private lateinit var selectBackupLauncher: ActivityResultLauncher<Array<String>>
-    private val updateViewModel: UpdateViewModel by activityViewModel()
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.preferences_screen_advanced)
@@ -89,30 +81,6 @@ class AdvancedPreferencesFragment : PreferencesScreenFragment() {
             selectBackupLauncher.launch(arrayOf("application/*"))
             true
         }
-
-        val preference = findPreference<ProgressIndicatorPreference>("search_for_update")
-        preference?.onPreferenceClickListener = Preference.OnPreferenceClickListener {
-            updateViewModel.searchForUpdate(true)
-            true
-        }
-
-        updateViewModel.updateEventObservable.observe(viewLifecycleOwner) {
-            val result = it.peekContent()
-            when (result.state) {
-                UpdateSearchResult.State.Searching -> {
-                    preference?.showProgressIndicator()
-                    preference?.isEnabled = false
-                    preference?.summary = getString(R.string.checking_please_wait)
-                }
-                UpdateSearchResult.State.Completed,
-                UpdateSearchResult.State.Failed -> {
-                    defaultState(preference, result.executedAtMillis)
-                }
-                else -> {
-                    defaultState(preference, Preferences.lastUpdateSearch)
-                }
-            }
-        }
     }
 
     private fun backupData(destination: Uri?) {
@@ -141,14 +109,6 @@ class AdvancedPreferencesFragment : PreferencesScreenFragment() {
                     true
                 }
             multiCheckDialog.show(childFragmentManager, "RESTORE_DIALOG")
-        }
-    }
-
-    private fun defaultState(preference: ProgressIndicatorPreference?, lastUpdateSearch: Long) {
-        requestContext {
-            preference?.hideProgressIndicator()
-            preference?.isEnabled = true
-            preference?.summary = getString(R.string.last_update_search_x, it.dateStr(lastUpdateSearch))
         }
     }
 }

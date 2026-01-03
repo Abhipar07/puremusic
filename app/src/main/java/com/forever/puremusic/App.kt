@@ -45,6 +45,9 @@ import com.forever.puremusic.ui.screen.error.ErrorActivity
 import com.forever.puremusic.ui.screen.settings.SettingsScreen
 import com.forever.puremusic.util.EXPERIMENTAL_UPDATES
 import com.forever.puremusic.util.Preferences.getDayNightMode
+import com.google.firebase.FirebaseApp
+import com.google.firebase.analytics.FirebaseAnalytics
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
@@ -60,6 +63,12 @@ class App : Application(), SingletonImageLoader.Factory {
         startKoin {
             androidContext(this@App)
             modules(appModules)
+        }
+
+        // Initialize Firebase
+        FirebaseApp.initializeApp(this)
+        FirebaseAnalytics.getInstance(this)
+        FirebaseCrashlytics.getInstance().apply {
         }
 
         if (BuildConfig.DEBUG) enableStrictMode()

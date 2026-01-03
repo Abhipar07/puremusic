@@ -899,6 +899,10 @@
     <string name="download_action">Download</string>
     <string name="downloading_update">Downloading Pure Music update.</string>
 
+    <!-- Google Play In-App Update -->
+    <string name="update_downloaded">Update downloaded. Restart to apply.</string>
+    <string name="install">Install</string>
+
     <string name="uncaught_error_title">Oops! That wasn\'t supposed to happen!</string>
     <string name="uncaught_error_message">It seems something went wrong and caused the app to crash.
         It would be helpful if you could send us the error report to our Telegram group or via email.</string>

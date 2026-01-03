@@ -9,6 +9,8 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.aboutlibraries)
+    id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
 }
 
 sealed class Version(
@@ -69,11 +71,10 @@ sealed class Version(
         }
 }
 
-val currentVersion: Version = Version.Beta(
-    versionMajor = 1,
-    versionMinor = 1,
-    versionPatch = 1,
-    versionBuild = 1
+val currentVersion: Version = Version.Stable(
+    versionMajor = 3,
+    versionMinor = 0,
+    versionPatch = 3
 )
 val currentVersionCode = currentVersion.code
 
@@ -86,19 +87,9 @@ android {
         targetSdk = 35
 
         applicationId = namespace
-        versionCode = 1110101
+        versionCode = currentVersionCode
         versionName = currentVersion.name
         check(versionCode == currentVersionCode)
-    }
-
-    flavorDimensions += "version"
-    productFlavors {
-        create("normal") {
-            dimension = "version"
-        }
-        create("fdroid") {
-            dimension = "version"
-        }
     }
 
     val signingProperties = getProperties("keystore.properties")
@@ -120,7 +111,6 @@ android {
             signingConfig = releaseSigning
         }
         debug {
-            applicationIdSuffix = ".debug"
             versionNameSuffix = " DEBUG"
             signingConfig = releaseSigning
         }
@@ -234,4 +224,11 @@ dependencies {
     implementation(libs.commons.text)
 
     debugImplementation(libs.leakcanary)
+
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-analytics")
+    implementation("com.google.firebase:firebase-crashlytics")
+
+    // Google Play In-App Update
+    implementation("com.google.android.play:app-update-ktx:2.1.0")
 }

@@ -31,7 +31,6 @@ import com.forever.puremusic.data.local.repository.*
 import com.forever.puremusic.data.model.Genre
 import com.forever.puremusic.data.remote.canvas.CanvasService
 import com.forever.puremusic.data.remote.deezer.DeezerService
-import com.forever.puremusic.data.remote.github.GitHubService
 import com.forever.puremusic.data.remote.jsonHttpClient
 import com.forever.puremusic.data.remote.lastfm.LastFmService
 import com.forever.puremusic.data.remote.lyrics.LyricsDownloadService
@@ -53,7 +52,6 @@ import com.forever.puremusic.ui.screen.lyrics.LyricsViewModel
 import com.forever.puremusic.ui.screen.player.PlayerViewModel
 import com.forever.puremusic.ui.screen.sound.SoundSettingsViewModel
 import com.forever.puremusic.ui.screen.tageditor.TagEditorViewModel
-import com.forever.puremusic.ui.screen.update.UpdateViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.bind
@@ -66,9 +64,7 @@ val networkModule = module {
     factory {
         provideOkHttp(context = get())
     }
-    single {
-        GitHubService(context = androidContext(), client = get())
-    }
+
     single {
         DeezerService(client = get())
     }
@@ -306,10 +302,6 @@ private val viewModule = module {
 
     viewModel {
         SoundSettingsViewModel(audioOutputObserver = get(), soundSettings = get())
-    }
-
-    viewModel {
-        UpdateViewModel(updateService = get())
     }
 
     viewModel {

@@ -3,6 +3,7 @@ package com.forever.puremusic.ui.screen
 import android.content.Intent
 import android.content.pm.ShortcutManager
 import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.OptIn
 import androidx.core.content.getSystemService
 import androidx.media3.common.util.UnstableApi
@@ -13,6 +14,7 @@ import androidx.media3.session.SessionResult
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.forever.puremusic.R
@@ -27,18 +29,23 @@ import com.forever.puremusic.playback.library.MediaIDs
 import com.forever.puremusic.playback.shuffle.OpenShuffleMode
 import com.forever.puremusic.ui.IScrollHelper
 import com.forever.puremusic.ui.component.base.AbsSlidingMusicPanelActivity
-import com.forever.puremusic.ui.screen.update.UpdateDialog
-import com.forever.puremusic.ui.screen.update.UpdateSearchResult
-import com.forever.puremusic.ui.screen.update.UpdateViewModel
+import com.forever.puremusic.util.InAppUpdateManager
 import com.forever.puremusic.util.Preferences
-import org.koin.androidx.viewmodel.ext.android.viewModel
 
 /**
  * @author Christians M. A. (mardous)
  */
 class MainActivity : AbsSlidingMusicPanelActivity(), MediaController.Listener {
 
-    private val updateViewModel: UpdateViewModel by viewModel()
+    private lateinit var inAppUpdateManager: InAppUpdateManager
+
+    private val updateResultLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        if (result.resultCode != RESULT_OK) {
+            // Update flow failed or was cancelled
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,7 +57,22 @@ class MainActivity : AbsSlidingMusicPanelActivity(), MediaController.Listener {
         val shortcutManager = getSystemService<ShortcutManager>()
         shortcutManager?.removeDynamicShortcuts(OLD_SHORTCUT_IDS)
 
-        prepareUpdateViewModel()
+        setupInAppUpdate()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Check for stale updates or downloaded updates waiting to be installed
+        if (::inAppUpdateManager.isInitialized) {
+            inAppUpdateManager.resumeUpdate()
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (::inAppUpdateManager.isInitialized) {
+            inAppUpdateManager.unregister()
+        }
     }
 
     override fun onConnected(controller: MediaController) {
@@ -230,37 +252,23 @@ class MainActivity : AbsSlidingMusicPanelActivity(), MediaController.Listener {
         }
     }
 
-    private fun prepareUpdateViewModel() {
-        updateViewModel.run {
-            updateEventObservable.observe(this@MainActivity) { event ->
-                event.getContentIfNotConsumed()?.let { result ->
-                    when (result.state) {
-                        UpdateSearchResult.State.Completed -> {
-                            val release = result.data ?: return@let
-                            if (result.wasFromUser || release.isDownloadable(this@MainActivity)) {
-                                val existingDialog = supportFragmentManager.findFragmentByTag("UPDATE_FOUND")
-                                if (existingDialog == null) {
-                                    UpdateDialog().show(supportFragmentManager, "UPDATE_FOUND")
-                                }
-                            }
-                        }
-                        UpdateSearchResult.State.Failed -> {
-                            if (result.wasFromUser) {
-                                showToast(R.string.could_not_check_for_updates)
-                            }
-                        }
-                        else -> {}
-                    }
-                }
+    private fun setupInAppUpdate() {
+        inAppUpdateManager = InAppUpdateManager(this)
+        inAppUpdateManager.init(
+            resultLauncher = updateResultLauncher,
+            onUpdateDownloaded = {
+                // Show snackbar to prompt user to install the downloaded update
+                Snackbar.make(
+                    findViewById(android.R.id.content),
+                    R.string.update_downloaded,
+                    Snackbar.LENGTH_INDEFINITE
+                ).setAction(R.string.install) {
+                    inAppUpdateManager.completeUpdate()
+                }.show()
             }
-            updateEvent?.peekContent().let { updateState ->
-                if (updateState == null || updateState.state == UpdateSearchResult.State.Idle) {
-                    if (isAllowedToUpdate(this@MainActivity)) {
-                        searchForUpdate(false)
-                    }
-                }
-            }
-        }
+        )
+        // Check for updates when app starts
+        inAppUpdateManager.checkForUpdate()
     }
 
     companion object {

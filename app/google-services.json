@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "827105100050",
+    "project_id": "puremusic-bbc6b",
+    "storage_bucket": "puremusic-bbc6b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:827105100050:android:69c5bac619c40784cef3cb",
+        "android_client_info": {
+          "package_name": "com.forever.puremusic"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAseda__4iLkHWI4LRFtAWUmR_Ot7l8qvQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
